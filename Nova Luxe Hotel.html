@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Luxe Hotel — Reservation Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:       #0a1628;
+  --navy-mid:   #122040;
+  --blue:       #1a3a6b;
+  --blue-light: #2a5298;
+  --gold:       #c9a84c;
+  --gold-light: #e8c96a;
+  --gold-pale:  #f5e9c8;
+  --white:      #ffffff;
+  --off-white:  #f8f6f1;
+  --cream:      #faf7f0;
+  --text-dark:  #0d1b2a;
+  --text-mid:   #2c3e5a;
+  --text-muted: #6b7c99;
+  --border:     #dde3ef;
+  --border-gold:#e0c97a;
+  --success:    #1a6b3a;
+  --success-bg: #e8f5ee;
+  --error:      #b41c1c;
+  --error-bg:   #fdeaea;
+  --shadow-sm:  0 2px 8px rgba(10,22,40,.08);
+  --shadow-md:  0 4px 20px rgba(10,22,40,.12);
+  --shadow-lg:  0 8px 40px rgba(10,22,40,.16);
+  --radius:     10px;
+  --radius-lg:  16px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Jost', sans-serif; background: var(--cream); color: var(--text-dark); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+h1,h2,h3,h4 { font-family: 'Cormorant Garamond', serif; font-weight: 600; line-height: 1.25; }
+
+/* =============================================
+   HOTEL HEADER
+   ============================================= */
+.hotel-header { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, var(--blue) 100%); color: var(--white); position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-lg); }
+.hotel-header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; gap: 20px; flex-wrap: wrap; }
+.hotel-logo { display: flex; align-items: center; gap: 14px; }
+.hotel-logo-icon { width: 46px; height: 46px; border: 2px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.hotel-logo-text h1 { font-size: 22px; color: var(--gold-light); letter-spacing: 2px; text-transform: uppercase; }
+.hotel-logo-text p { font-size: 11px; color: rgba(255,255,255,.6); letter-spacing: 3px; text-transform: uppercase; font-weight: 300; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.header-btn { background: none; border: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.85); padding: 7px 16px; border-radius: 6px; cursor: pointer; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: .5px; transition: all .2s; }
+.header-btn:hover { background: var(--gold); border-color: var(--gold); color: var(--navy); font-weight: 500; }
+.header-btn.gold { background: linear-gradient(90deg,var(--gold),var(--gold-light)); border-color: var(--gold); color: var(--navy); font-weight: 600; }
+.header-date { font-size: 12px; color: rgba(255,255,255,.5); text-align: right; white-space: nowrap; }
+
+/* =============================================
+   MAIN LAYOUT
+   ============================================= */
+.main-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+@media (max-width: 700px) { .main-wrap { padding: 16px 12px 40px; } }
+
+/* =============================================
+   DASHBOARD CARDS
+   ============================================= */
+.dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.dash-card { background: var(--white); border-radius: var(--radius); padding: 16px 18px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+.dash-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold); }
+.dash-card.blue::before  { background: var(--blue-light); }
+.dash-card.green::before { background: #1a6b3a; }
+.dash-card.warn::before  { background: #c97a00; }
+.dash-card.red::before   { background: #b41c1c; }
+.dash-card-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 500; margin-bottom: 6px; }
+.dash-card-value { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 700; color: var(--navy); line-height: 1; }
+.dash-card-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* =============================================
+   PAGE-LEVEL TAB NAVIGATION
+   ============================================= */
+.page-tabs-wrap { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); margin-bottom: 24px; overflow: hidden; }
+.page-tabs-bar { display: flex; background: linear-gradient(90deg, var(--navy) 0%, var(--blue) 100%); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.page-tab-btn {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 16px 20px; background: none; border: none; cursor: pointer;
+  font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 400;
+  color: rgba(255,255,255,.55); letter-spacing: .5px;
+  transition: all .25s; position: relative;
+  border-right: 1px solid rgba(255,255,255,.08);
+}
+.page-tab-btn:last-child { border-right: none; }
+.page-tab-btn .tab-icon { opacity: .6; transition: opacity .25s; flex-shrink: 0; }
+.page-tab-btn .tab-label { transition: color .25s; }
+.page-tab-btn .tab-num {
+  background: rgba(255,255,255,.12); border-radius: 12px;
+  font-size: 11px; padding: 2px 8px; font-weight: 500; color: rgba(255,255,255,.5);
+  transition: all .25s;
+}
+.page-tab-btn::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; background: var(--gold); transform: scaleX(0);
+  transition: transform .25s; border-radius: 2px 2px 0 0;
+}
+.page-tab-btn.active { color: var(--white); background: rgba(255,255,255,.06); }
+.page-tab-btn.active::after { transform: scaleX(1); }
+.page-tab-btn.active .tab-icon { opacity: 1; color: var(--gold-light); }
+.page-tab-btn.active .tab-num { background: var(--gold); color: var(--navy); }
+.page-tab-btn:hover:not(.active) { color: rgba(255,255,255,.85); background: rgba(255,255,255,.04); }
+.page-tab-btn:hover:not(.active)::after { transform: scaleX(.4); opacity: .5; }
+
+/* Tab panels */
+.page-tab-panel { display: none; padding: 28px; }
+.page-tab-panel.active { display: block; animation: panelIn .3s ease both; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 700px) { .page-tab-panel { padding: 16px; } .page-tab-btn .tab-num { display: none; } }
+
+/* =============================================
+   SECTION CARDS (inside tabs)
+   ============================================= */
+.section-card { background: var(--off-white); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 22px; overflow: hidden; }
+.section-header { background: linear-gradient(90deg, #1a2e50 0%, #223d6a 100%); padding: 14px 22px; display: flex; align-items: center; gap: 10px; }
+.section-header-icon { width: 30px; height: 30px; border-radius: 7px; border: 1px solid rgba(201,168,76,.35); display: flex; align-items: center; justify-content: center; color: var(--gold-light); flex-shrink: 0; }
+.section-header h3 { font-size: 16px; color: var(--white); font-weight: 600; letter-spacing: .4px; }
+.section-header p { font-size: 11px; color: rgba(255,255,255,.5); font-family: 'Jost', sans-serif; font-weight: 300; margin-top: 1px; }
+.section-body { padding: 22px; background: var(--white); }
+
+/* =============================================
+   FORM ELEMENTS
+   ============================================= */
+.form-grid   { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+label.field-label { font-size: 11px; font-weight: 600; color: var(--text-mid); text-transform: uppercase; letter-spacing: .9px; }
+label.field-label .req { color: var(--error); margin-left: 3px; }
+input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], select, textarea {
+  width: 100%; padding: 9px 13px; border: 1.5px solid var(--border); border-radius: 8px;
+  font-family: 'Jost', sans-serif; font-size: 14px; color: var(--text-dark);
+  background: var(--off-white); transition: border-color .2s, box-shadow .2s; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--blue-light); background: var(--white); box-shadow: 0 0 0 3px rgba(26,58,107,.08); }
+input[readonly] { background: #eef1f7; color: var(--text-muted); cursor: not-allowed; }
+textarea { resize: vertical; min-height: 80px; }
+.field-error { font-size: 12px; color: var(--error); display: none; align-items: center; gap: 4px; margin-top: 2px; }
+.field-error.show { display: flex; }
+.gold-line { height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 18px 0; }
+.sub-label { font-family: 'Cormorant Garamond', serif; font-size: 15px; color: var(--text-muted); margin-bottom: 12px; letter-spacing: 1px; text-transform: uppercase; }
+.mt14 { margin-top: 14px; }
+.mt20 { margin-top: 20px; }
+
+/* Checkbox & radio */
+.checkbox-group { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 4px; }
+.checkbox-item { display: flex; align-items: center; gap: 7px; background: var(--off-white); border: 1.5px solid var(--border); border-radius: 7px; padding: 6px 11px; cursor: pointer; font-size: 13px; color: var(--text-mid); transition: all .15s; user-select: none; }
+.checkbox-item input { width: 14px; height: 14px; accent-color: var(--blue); cursor: pointer; }
+.checkbox-item:has(input:checked) { background: var(--gold-pale); border-color: var(--gold); color: var(--navy); font-weight: 500; }
+.radio-group { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 4px; }
+.radio-item { display: flex; align-items: center; gap: 7px; background: var(--off-white); border: 1.5px solid var(--border); border-radius: 7px; padding: 7px 13px; cursor: pointer; font-size: 13px; color: var(--text-mid); transition: all .15s; user-select: none; }
+.radio-item input { accent-color: var(--blue); cursor: pointer; }
+.radio-item:has(input:checked) { background: rgba(26,58,107,.07); border-color: var(--blue-light); color: var(--blue); font-weight: 500; }
+
+/* Room type cards */
+.room-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 6px; }
+.room-card { border: 2px solid var(--border); border-radius: 10px; padding: 12px 10px; cursor: pointer; transition: all .2s; text-align: center; background: var(--off-white); }
+.room-card.selected { border-color: var(--gold); background: var(--gold-pale); box-shadow: 0 0 0 3px rgba(201,168,76,.15); }
+.room-card:hover:not(.selected) { border-color: var(--blue-light); background: var(--white); }
+.room-card input[type="radio"] { display: none; }
+.room-card-icon { font-size: 24px; margin-bottom: 5px; color: var(--text-muted); display: flex; justify-content: center; }
+.room-card.selected .room-card-icon { color: var(--gold); }
+.room-card-name { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 600; color: var(--navy); }
+.room-card-rate { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.room-card.selected .room-card-rate { color: var(--gold); font-weight: 500; }
+
+/* Booking summary bar */
+.booking-summary-bar { background: linear-gradient(90deg, var(--navy) 0%, var(--blue) 100%); border-radius: 10px; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-top: 6px; }
+.bsb-item { flex: 1; min-width: 90px; }
+.bsb-label { font-size: 10px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: 1px; font-weight: 300; }
+.bsb-value { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; color: var(--gold-light); }
+
+/* =============================================
+   WELCOME BACK BANNER
+   ============================================= */
+.welcome-back-banner { background: linear-gradient(90deg, var(--gold-pale) 0%, #fff9ee 100%); border: 1px solid var(--gold); border-radius: 10px; padding: 12px 18px; margin-bottom: 18px; align-items: center; gap: 12px; display: none; }
+.welcome-back-banner.show { display: flex; }
+.welcome-text h3 { font-family: 'Cormorant Garamond', serif; font-size: 17px; color: var(--navy); }
+.welcome-text p { font-size: 12px; color: var(--text-mid); }
+.loyalty-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 20px; font-size: 11px; font-weight: 500; letter-spacing: .5px; }
+.loyalty-regular  { background: #eef1f7; color: var(--text-mid); border: 1px solid var(--border); }
+.loyalty-silver   { background: #f0f0f0; color: #555; border: 1px solid #ccc; }
+.loyalty-gold     { background: var(--gold-pale); color: #7a5900; border: 1px solid var(--gold); }
+.loyalty-platinum { background: #e8f0fe; color: #1a3a6b; border: 1px solid #a0b4e0; }
+.loyalty-vip      { background: linear-gradient(90deg,#1a1a2e,#2a1a40); color: #e8c96a; border: 1px solid #9b59b6; font-weight: 600; }
+
+/* =============================================
+   GROUP BOOKING
+   ============================================= */
+.group-rooms-list { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+
+/* Each group room is now a full-width card with all details */
+.group-room-card {
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: box-shadow .2s;
+}
+.group-room-card:hover { box-shadow: var(--shadow-sm); }
+.group-room-card-header {
+  background: linear-gradient(90deg, var(--navy), #1e3a6a);
+  padding: 10px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.group-room-card-title { display: flex; align-items: center; gap: 10px; }
+.group-room-num { width: 26px; height: 26px; background: var(--gold); color: var(--navy); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.group-room-card-label { font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--white); font-weight: 600; letter-spacing: .5px; }
+.remove-room-btn { padding: 5px 12px; background: rgba(180,28,28,.15); color: #f08080; border: 1px solid rgba(180,28,28,.25); border-radius: 6px; cursor: pointer; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 500; transition: all .15s; }
+.remove-room-btn:hover { background: rgba(180,28,28,.3); color: #fff; }
+.group-room-card-body { padding: 18px; background: var(--white); }
+
+/* Room type mini-cards inside group booking */
+.room-cards-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 5px; }
+@media (max-width: 700px) { .room-cards-mini { grid-template-columns: repeat(2,1fr); } }
+.room-card-mini { border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 8px; cursor: pointer; transition: all .2s; text-align: center; background: var(--off-white); }
+.room-card-mini.selected { border-color: var(--gold); background: var(--gold-pale); }
+.room-card-mini:hover:not(.selected) { border-color: var(--blue-light); background: var(--white); }
+.room-card-mini input[type="radio"] { display: none; }
+.room-card-mini-name { font-family: 'Cormorant Garamond', serif; font-size: 13px; font-weight: 600; color: var(--navy); }
+.room-card-mini-rate { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.room-card-mini.selected .room-card-mini-rate { color: var(--gold); font-weight: 500; }
+
+/* Mini summary bar for each group room */
+.room-mini-summary { background: linear-gradient(90deg,var(--navy),var(--blue)); border-radius: 8px; padding: 10px 16px; display: flex; gap: 20px; margin-top: 10px; flex-wrap: wrap; }
+.rms-item .rms-label { font-size: 10px; color: rgba(255,255,255,.45); text-transform: uppercase; letter-spacing: 1px; }
+.rms-item .rms-value { font-family: 'Cormorant Garamond', serif; font-size: 17px; color: var(--gold-light); font-weight: 600; }
+
+.add-room-btn { padding: 10px 18px; background: var(--blue); color: var(--white); border: none; border-radius: 7px; cursor: pointer; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 500; transition: all .15s; margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.add-room-btn:hover { background: var(--blue-light); }
+.group-totals { background: linear-gradient(90deg, var(--navy), var(--blue)); border-radius: 10px; padding: 16px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px; margin-top: 16px; }
+.gt-item { text-align: center; }
+.gt-label { font-size: 10px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: 1px; }
+.gt-value { font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--gold-light); font-weight: 700; }
+.section-note { font-size: 12px; color: var(--text-muted); background: var(--off-white); border: 1px solid var(--border); border-radius: 7px; padding: 10px 14px; margin-top: 14px; }
+
+/* =============================================
+   SUBMIT BUTTON
+   ============================================= */
+.submit-btn { width: 100%; padding: 15px 28px; background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%); color: var(--navy); border: none; border-radius: 10px; font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: all .2s; box-shadow: 0 4px 16px rgba(201,168,76,.35); margin-top: 8px; }
+.submit-btn:hover { background: linear-gradient(90deg, #b8952a, var(--gold)); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(201,168,76,.45); }
+.submit-btn:active { transform: translateY(0); }
+
+/* Tab step footer */
+.tab-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--border); gap: 10px; }
+.tab-nav-btn { padding: 10px 22px; border-radius: 8px; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 7px; }
+.tab-nav-btn.prev { background: var(--off-white); color: var(--text-mid); border: 1.5px solid var(--border); }
+.tab-nav-btn.prev:hover { background: var(--white); border-color: var(--blue-light); color: var(--blue); }
+.tab-nav-btn.next { background: var(--blue); color: var(--white); border: none; }
+.tab-nav-btn.next:hover { background: var(--blue-light); }
+.tab-step-dots { display: flex; gap: 6px; align-items: center; }
+.tab-step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: all .25s; }
+.tab-step-dot.active { background: var(--gold); width: 22px; border-radius: 4px; }
+.tab-step-dot.done { background: var(--blue-light); }
+
+/* =============================================
+   INTRO / LANDING PAGE
+   ============================================= */
+#introSection {
+  min-height: 100vh;
+  background: linear-gradient(160deg, var(--navy) 0%, var(--navy-mid) 45%, #1c3566 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 24px; position: relative; overflow: hidden;
+}
+#introSection::before { content: ''; position: absolute; width: 600px; height: 600px; border: 1px solid rgba(201,168,76,.08); border-radius: 50%; top: -150px; right: -150px; }
+#introSection::after  { content: ''; position: absolute; width: 400px; height: 400px; border: 1px solid rgba(201,168,76,.06); border-radius: 50%; bottom: -100px; left: -100px; }
+.intro-inner { position: relative; z-index: 2; text-align: center; max-width: 860px; width: 100%; animation: introFade .9s ease both; }
+@keyframes introFade { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+.intro-emblem { width: 90px; height: 90px; border: 2px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 28px; background: rgba(201,168,76,.07); animation: introPulse 3s ease-in-out infinite; }
+@keyframes introPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(201,168,76,.25); } 50% { box-shadow: 0 0 0 18px rgba(201,168,76,0); } }
+.intro-tag { font-size: 12px; color: var(--gold); letter-spacing: 5px; text-transform: uppercase; font-weight: 400; margin-bottom: 14px; }
+.intro-hotel-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(42px, 7vw, 72px); font-weight: 300; color: var(--white); letter-spacing: 8px; text-transform: uppercase; line-height: 1.1; margin-bottom: 6px; }
+.intro-hotel-name span { color: var(--gold-light); font-weight: 600; }
+.intro-subtitle { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: rgba(255,255,255,.55); font-weight: 300; letter-spacing: 3px; margin-bottom: 32px; }
+.intro-divider { display: flex; align-items: center; gap: 18px; margin: 0 auto 36px; max-width: 380px; }
+.intro-divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.intro-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 16px; margin-bottom: 48px; }
+.intro-feature { background: rgba(255,255,255,.05); border: 1px solid rgba(201,168,76,.18); border-radius: 12px; padding: 20px 16px; transition: all .25s; }
+.intro-feature:hover { background: rgba(201,168,76,.08); border-color: rgba(201,168,76,.38); transform: translateY(-3px); }
+.intro-feature-icon { margin-bottom: 14px; display: flex; justify-content: center; }
+.intro-feature-title { font-family: 'Cormorant Garamond', serif; font-size: 15px; color: var(--gold-light); margin-bottom: 4px; font-weight: 600; }
+.intro-feature-desc { font-size: 12px; color: rgba(255,255,255,.45); line-height: 1.5; }
+.intro-cta-btn { display: inline-flex; align-items: center; gap: 12px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); color: var(--navy); border: none; border-radius: 50px; padding: 18px 52px; font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 700; letter-spacing: 1.5px; cursor: pointer; transition: all .25s; box-shadow: 0 8px 32px rgba(201,168,76,.35); }
+.intro-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(201,168,76,.5); }
+.intro-cta-arrow { font-size: 18px; transition: transform .2s; }
+.intro-cta-btn:hover .intro-cta-arrow { transform: translateX(4px); }
+.intro-footer-note { margin-top: 28px; font-size: 12px; color: rgba(255,255,255,.25); letter-spacing: 2px; text-transform: uppercase; }
+.intro-stats { display: flex; justify-content: center; gap: 48px; margin-bottom: 44px; flex-wrap: wrap; }
+.intro-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 700; color: var(--gold-light); line-height: 1; }
+.intro-stat-label { font-size: 11px; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; }
+
+/* =============================================
+   CONFIRMATION CARD
+   ============================================= */
+#confirmationSection { display: none; }
+.confirmation-card { background: var(--white); border: 1px solid var(--border-gold); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); margin-bottom: 28px; }
+.conf-header { background: linear-gradient(135deg, var(--navy), var(--blue)); padding: 32px 36px 24px; text-align: center; }
+.conf-logo { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--gold-light); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+.conf-tagline { font-size: 12px; color: rgba(255,255,255,.5); letter-spacing: 3px; text-transform: uppercase; }
+.conf-checkmark { width: 60px; height: 60px; background: rgba(201,168,76,.15); border: 2px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 20px auto 8px; }
+.conf-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--white); margin-bottom: 6px; }
+.conf-ref { display: inline-block; background: var(--gold-pale); color: var(--navy); padding: 6px 20px; border-radius: 20px; font-size: 14px; font-weight: 600; letter-spacing: 2px; margin-top: 6px; }
+.conf-body { padding: 28px 32px; }
+.conf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+@media (max-width: 700px) { .conf-grid { grid-template-columns: 1fr; } .conf-col-right { border-left: none !important; padding-left: 0 !important; padding-top: 16px; } }
+.conf-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+.conf-row:last-child { border-bottom: none; }
+.conf-key { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .8px; font-weight: 500; flex-shrink: 0; }
+.conf-val { font-size: 14px; color: var(--text-dark); font-weight: 500; text-align: right; }
+.conf-total-bar { background: linear-gradient(90deg, var(--gold-pale), #fff9ee); border: 1px solid var(--gold); border-radius: 10px; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+.conf-total-label { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--navy); }
+.conf-total-val { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 700; color: var(--navy); }
+.conf-section-title { font-family: 'Cormorant Garamond', serif; font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+.conf-footer { background: var(--off-white); padding: 20px 32px; text-align: center; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); }
+.print-btn { padding: 11px 28px; background: var(--navy); color: var(--white); border: none; border-radius: 8px; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: background .2s; margin-top: 16px; letter-spacing: .5px; }
+.print-btn:hover { background: var(--blue); }
+.new-booking-btn { padding: 11px 28px; background: transparent; color: var(--blue); border: 1.5px solid var(--blue); border-radius: 8px; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; margin-top: 16px; margin-left: 10px; }
+.new-booking-btn:hover { background: var(--blue); color: var(--white); }
+
+@media print {
+  #introSection, .hotel-header, #mainWrap { display: none !important; }
+  #confirmationSection { display: block !important; }
+  body { background: white; }
+}
+</style>
+</head>
+<body>
+
+<!-- =============================================
+     INTRO / LANDING PAGE
+     ============================================= -->
+<div id="introSection">
+  <div class="intro-inner">
+    <div class="intro-emblem">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <path d="M18 2L22 14H34L24 22L28 34L18 26L8 34L12 22L2 14H14L18 2Z" stroke="#c9a84c" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <p class="intro-tag">Est. 2012 &nbsp;·&nbsp; Luxury Collection</p>
+    <h1 class="intro-hotel-name"><span>Nova</span> Luxe</h1>
+    <p class="intro-subtitle">Hotel &amp; Residences</p>
+    <div class="intro-divider">
+      <div class="intro-divider-line"></div>
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="5" y="0.5" width="6.36" height="6.36" rx="0.5" transform="rotate(45 5 0.5)" fill="#c9a84c"/></svg>
+      <div class="intro-divider-line"></div>
+    </div>
+    <div class="intro-stats">
+      <div><div class="intro-stat-val">120</div><div class="intro-stat-label">Premium Rooms</div></div>
+      <div><div class="intro-stat-val">4</div><div class="intro-stat-label">Room Categories</div></div>
+      <div><div class="intro-stat-val">5&#9733;</div><div class="intro-stat-label">Luxury Rating</div></div>
+      <div><div class="intro-stat-val">24/7</div><div class="intro-stat-label">Concierge</div></div>
+    </div>
+    <div class="intro-features">
+      <div class="intro-feature">
+        <div class="intro-feature-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="13" y2="15"/></svg></div>
+        <div class="intro-feature-title">Booking Intake</div>
+        <div class="intro-feature-desc">Complete reservation forms with auto-calculated nights and charges</div>
+      </div>
+      <div class="intro-feature">
+        <div class="intro-feature-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M7 8V6a5 5 0 0 1 10 0v2"/></svg></div>
+        <div class="intro-feature-title">Group Bookings</div>
+        <div class="intro-feature-desc">Multi-room corporate and group reservations with room-level config</div>
+      </div>
+      <div class="intro-feature">
+        <div class="intro-feature-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+        <div class="intro-feature-title">Guest Profiles</div>
+        <div class="intro-feature-desc">Loyalty tiers, returning guest recognition, and personalized preferences</div>
+      </div>
+      <div class="intro-feature">
+        <div class="intro-feature-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="8,17 8,13"/><polyline points="12,17 12,9"/><polyline points="16,17 16,11"/></svg></div>
+        <div class="intro-feature-title">Live Dashboard</div>
+        <div class="intro-feature-desc">Real-time occupancy tracking and reservation summaries</div>
+      </div>
+      <div class="intro-feature">
+        <div class="intro-feature-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6,9 6,2 18,2 18,9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div>
+        <div class="intro-feature-title">Confirmations</div>
+        <div class="intro-feature-desc">Printable reservation cards with unique reference numbers</div>
+      </div>
+    </div>
+    <button class="intro-cta-btn" onclick="enterSystem()">
+      Begin Reservation <span class="intro-cta-arrow">&#8594;</span>
+    </button>
+    <p class="intro-footer-note">Nova Luxe Hotel &nbsp;·&nbsp; Reservation Management System &nbsp;·&nbsp; v2026</p>
+  </div>
+</div>
+
+<!-- =============================================
+     HOTEL HEADER
+     ============================================= -->
+<header class="hotel-header" id="mainHeader" style="display:none;">
+  <div class="hotel-header-inner">
+    <div class="hotel-logo">
+      <div class="hotel-logo-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 1L12.5 7.5H19L13.5 11.5L15.5 18L10 14L4.5 18L6.5 11.5L1 7.5H7.5L10 1Z" stroke="#c9a84c" stroke-width="1.2" fill="none" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="hotel-logo-text">
+        <h1>Nova Luxe</h1>
+        <p>Hotel &amp; Residences · Reservation Management System</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" id="btnViewConf" onclick="showSection('confirmation')" style="display:none;">View Confirmation</button>
+      <button class="header-btn" onclick="window.print()">Print</button>
+      <button class="header-btn gold" onclick="submitReservation()">Confirm Reservation</button>
+    </div>
+    <div class="header-date" id="currentDateTime"></div>
+  </div>
+</header>
+
+<!-- =============================================
+     MAIN WRAP
+     ============================================= -->
+<div class="main-wrap" id="mainWrap" style="display:none;">
+
+  <!-- DASHBOARD -->
+  <div class="dashboard-grid">
+    <div class="dash-card blue"><div class="dash-card-label">Reservations Today</div><div class="dash-card-value" id="dashToday">5</div><div class="dash-card-sub">Arrivals today</div></div>
+    <div class="dash-card"><div class="dash-card-label">VIP Guests</div><div class="dash-card-value" id="dashVIP">3</div><div class="dash-card-sub">Gold / Platinum / VIP</div></div>
+    <div class="dash-card green"><div class="dash-card-label">Group Bookings</div><div class="dash-card-value" id="dashGroups">1</div><div class="dash-card-sub">Active corporate groups</div></div>
+    <div class="dash-card warn"><div class="dash-card-label">Occupied Rooms</div><div class="dash-card-value" id="dashOccupied">14</div><div class="dash-card-sub">Out of 120 total</div></div>
+    <div class="dash-card red"><div class="dash-card-label">Available Rooms</div><div class="dash-card-value" id="dashAvailable">106</div><div class="dash-card-sub">Ready for booking</div></div>
+  </div>
+
+  <!-- ============================================
+       PAGE-LEVEL TAB NAVIGATION
+       ============================================ -->
+  <div class="page-tabs-wrap">
+
+    <!-- Tab bar -->
+    <div class="page-tabs-bar">
+      <!-- Tab 1: Booking Intake -->
+      <button class="page-tab-btn active" id="tab-btn-1" onclick="switchTab(1)">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="13" y2="15"/></svg>
+        <span class="tab-label">Booking Intake</span>
+        <span class="tab-num">1</span>
+      </button>
+      <!-- Tab 2: Group Bookings -->
+      <button class="page-tab-btn" id="tab-btn-2" onclick="switchTab(2)">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        <span class="tab-label">Group Bookings</span>
+        <span class="tab-num">2</span>
+      </button>
+      <!-- Tab 3: Guest Profile -->
+      <button class="page-tab-btn" id="tab-btn-3" onclick="switchTab(3)">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span class="tab-label">Guest Profile</span>
+        <span class="tab-num">3</span>
+      </button>
+    </div>
+
+    <!-- ==========================================
+         TAB 1: BOOKING INTAKE
+         ========================================== -->
+    <div class="page-tab-panel active" id="tab-panel-1">
+
+      <!-- Welcome Back Banner -->
+      <div class="welcome-back-banner" id="welcomeBanner">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8"/><path d="M7 10h10l-2 8H9L7 10z"/><path d="M12 10V3"/><path d="M8 6l4-3 4 3"/></svg>
+        <div class="welcome-text">
+          <h3 id="welcomeName">Welcome back!</h3>
+          <p id="welcomeDetail">We are delighted to have you with us again at Nova Luxe Hotel.</p>
+        </div>
+      </div>
+
+      <form id="reservationForm" novalidate>
+
+        <!-- GUEST INFORMATION -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-header-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+            <div><h3>Guest Information</h3><p>Primary guest contact details</p></div>
+          </div>
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="field-label">Full Name <span class="req">*</span></label>
+                <input type="text" id="guestName" placeholder="e.g. Maria Isabela Santos">
+                <span class="field-error" id="err-guestName">Please enter the guest's full name.</span>
+              </div>
+              <div class="form-group">
+                <label class="field-label">Mobile Number <span class="req">*</span></label>
+                <input type="tel" id="mobileNo" placeholder="e.g. 09171234567">
+                <span class="field-error" id="err-mobileNo">Please enter a valid mobile number.</span>
+              </div>
+              <div class="form-group full">
+                <label class="field-label">Email Address <span class="req">*</span></label>
+                <input type="email" id="emailAddr" placeholder="e.g. maria@email.com">
+                <span class="field-error" id="err-emailAddr">Please enter a valid email address.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAY DETAILS -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-header-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <div><h3>Stay Details</h3><p>Check-in, check-out and guest count</p></div>
+          </div>
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="field-label">Check-In Date <span class="req">*</span></label>
+                <input type="date" id="checkIn" onchange="calcNights()">
+                <span class="field-error" id="err-checkIn">Please select a check-in date.</span>
+              </div>
+              <div class="form-group">
+                <label class="field-label">Check-Out Date <span class="req">*</span></label>
+                <input type="date" id="checkOut" onchange="calcNights()">
+                <span class="field-error" id="err-checkOut">Check-out must be after check-in.</span>
+              </div>
+              <div class="form-group">
+                <label class="field-label">Number of Nights (Auto)</label>
+                <input type="text" id="numNights" value="—" readonly>
+              </div>
+              <div class="form-group">
+                <label class="field-label">Number of Guests <span class="req">*</span></label>
+                <input type="number" id="numGuests" min="1" max="10" placeholder="e.g. 2" onchange="calcNights()">
+                <span class="field-error" id="err-numGuests">Please enter 1–10 guests.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROOM SELECTION -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-header-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5"/><path d="M3 18v-6h18v6"/><path d="M7 12V9h10v3"/></svg></div>
+            <div><h3>Room Selection</h3><p>Choose your preferred room type and rate</p></div>
+          </div>
+          <div class="section-body">
+            <label class="field-label">Room Type <span class="req">*</span></label>
+            <div class="room-cards" id="roomCards">
+              <label class="room-card" onclick="selectRoom(this,'Standard Room',4500)">
+                <input type="radio" name="roomType" value="Standard Room">
+                <div class="room-card-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5"/><path d="M3 18v-6h18v6"/><path d="M7 12V9h10v3"/></svg></div>
+                <div class="room-card-name">Standard Room</div>
+                <div class="room-card-rate">&#8369;4,500 / night</div>
+              </label>
+              <label class="room-card" onclick="selectRoom(this,'Deluxe Room',6500)">
+                <input type="radio" name="roomType" value="Deluxe Room">
+                <div class="room-card-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5"/><path d="M3 18v-6h18v6"/><path d="M7 12V9h10v3"/><path d="M12 6V4"/><path d="M9 4h6"/></svg></div>
+                <div class="room-card-name">Deluxe Room</div>
+                <div class="room-card-rate">&#8369;6,500 / night</div>
+              </label>
+              <label class="room-card" onclick="selectRoom(this,'Executive Suite',9500)">
+                <input type="radio" name="roomType" value="Executive Suite">
+                <div class="room-card-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/><line x1="12" y1="11" x2="12" y2="15"/><line x1="10" y1="13" x2="14" y2="13"/></svg></div>
+                <div class="room-card-name">Executive Suite</div>
+                <div class="room-card-rate">&#8369;9,500 / night</div>
+              </label>
+              <label class="room-card" onclick="selectRoom(this,'Presidential Suite',15000)">
+                <input type="radio" name="roomType" value="Presidential Suite">
+                <div class="room-card-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 5h5.5l-4.5 4 1.5 5.5L12 14l-5 2.5 1.5-5.5L4 7h5.5L12 2z"/></svg></div>
+                <div class="room-card-name">Presidential Suite</div>
+                <div class="room-card-rate">&#8369;15,000 / night</div>
+              </label>
+            </div>
+            <span class="field-error" id="err-roomType" style="margin-top:6px;">Please select a room type.</span>
+
+            <div class="booking-summary-bar mt14">
+              <div class="bsb-item"><div class="bsb-label">Nights</div><div class="bsb-value" id="sbNights">—</div></div>
+              <div class="bsb-item"><div class="bsb-label">Rate / Night</div><div class="bsb-value" id="sbRate">—</div></div>
+              <div class="bsb-item"><div class="bsb-label">Estimated Total</div><div class="bsb-value" id="sbTotal">—</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROOM PREFERENCES & SERVICES -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-header-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 0 0 4.93 19.07M19.07 4.93L21 3M4.93 19.07L3 21"/></svg></div>
+            <div><h3>Room Preferences &amp; Services</h3><p>Bed type, payment, special requests</p></div>
+          </div>
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="field-label">Bed Preference <span class="req">*</span></label>
+                <select id="bedPref">
+                  <option value="">— Select Bed Type —</option>
+                  <option>Queen Bed</option>
+                  <option>Twin Beds</option>
+                  <option>King Bed</option>
+                </select>
+                <span class="field-error" id="err-bedPref">Please select a bed preference.</span>
+              </div>
+              <div class="form-group">
+                <label class="field-label">Smoking Preference</label>
+                <select id="smokingPref">
+                  <option value="Non-Smoking">Non-Smoking</option>
+                  <option value="Smoking">Smoking</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="field-label">Booking Source</label>
+                <select id="bookingSource">
+                  <option value="">— Select Source —</option>
+                  <option>Direct / Walk-In</option>
+                  <option>Phone Reservation</option>
+                  <option>Hotel Website</option>
+                  <option>Booking.com</option>
+                  <option>Agoda</option>
+                  <option>Airbnb</option>
+                  <option>Travel Agency</option>
+                  <option>Corporate Account</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="field-label">Payment Method <span class="req">*</span></label>
+                <select id="paymentMethod">
+                  <option value="">— Select Method —</option>
+                  <option>Cash</option>
+                  <option>Credit Card</option>
+                  <option>GCash</option>
+                  <option>Bank Transfer</option>
+                </select>
+                <span class="field-error" id="err-paymentMethod">Please select a payment method.</span>
+              </div>
+            </div>
+
+            <div class="form-group full mt14">
+              <label class="field-label">Early / Late Check Options</label>
+              <div class="radio-group">
+                <label class="radio-item"><input type="radio" name="checkTime" value="Standard" checked> Standard (2PM in / 12NN out)</label>
+                <label class="radio-item"><input type="radio" name="checkTime" value="Early Check-In"> Early Check-In (before 2PM)</label>
+                <label class="radio-item"><input type="radio" name="checkTime" value="Late Check-Out"> Late Check-Out (after 12NN)</label>
+              </div>
+            </div>
+
+            <div class="form-group full mt14">
+              <label class="field-label">Special Requests</label>
+              <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox" name="special" value="Airport Transfer"> Airport Transfer</label>
+                <label class="checkbox-item"><input type="checkbox" name="special" value="Airport Pickup"> Airport Pickup</label>
+                <label class="checkbox-item"><input type="checkbox" name="special" value="Extra Pillows"> Extra Pillows</label>
+                <label class="checkbox-item"><input type="checkbox" name="special" value="Baby Crib"> Baby Crib</label>
+                <label class="checkbox-item"><input type="checkbox" name="special" value="High-Floor Room"> High-Floor Room</label>
+                <label class="checkbox-item"><input type="checkbox" name="special" value="Late Check-In"> Late Check-In</label>
+                <label class="checkbox-item"><input type="checkbox" name="special" value="Honeymoon Setup"> Honeymoon Setup</label>
+                <label class="checkbox-item"><input type="checkbox" name="special" value="Wheelchair Accessible"> Accessible Room</label>
+              </div>
+            </div>
+
+            <div class="form-group full mt14">
+              <label class="field-label">Additional Notes</label>
+              <textarea id="specialNotes" placeholder="Any other requirements, dietary restrictions, arrival time, etc."></textarea>
+            </div>
+          </div>
+        </div>
+
+      </form><!-- /reservationForm -->
+
+      <!-- Tab footer -->
+      <div class="tab-footer">
+        <div></div>
+        <div class="tab-step-dots">
+          <div class="tab-step-dot active"></div>
+          <div class="tab-step-dot"></div>
+          <div class="tab-step-dot"></div>
+        </div>
+        <button class="tab-nav-btn next" onclick="switchTab(2)">Group Bookings &#8594;</button>
+      </div>
+
+    </div><!-- /tab-panel-1 -->
+
+    <!-- ==========================================
+         TAB 2: GROUP BOOKING MANAGEMENT
+         ========================================== -->
+    <div class="page-tab-panel" id="tab-panel-2">
+
+      <!-- Group account info -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-header-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
+          <div><h3>Group Account</h3><p>Corporate or group billing information</p></div>
+        </div>
+        <div class="section-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="field-label">Group Name</label>
+              <input type="text" id="groupName" placeholder="e.g. Santos Family Reunion">
+            </div>
+            <div class="form-group">
+              <label class="field-label">Company / Organization</label>
+              <input type="text" id="groupCompany" placeholder="e.g. Ayala Corporation">
+            </div>
+            <div class="form-group full">
+              <label class="field-label">Shared Billing Account / Reference</label>
+              <input type="text" id="groupBilling" placeholder="e.g. CORP-2026-001 or Invoice to HR Department">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Room Assignments with per-room room selection + preferences -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-header-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5"/><path d="M3 18v-6h18v6"/><path d="M7 12V9h10v3"/></svg></div>
+          <div><h3>Room Assignments</h3><p>Configure each room — type, preferences, and services</p></div>
+        </div>
+        <div class="section-body">
+          <div class="section-note" style="margin-top:0;margin-bottom:14px;">
+            Each room below inherits the main booking's check-in / check-out dates. Select a room type and configure preferences individually per room.
+          </div>
+
+          <!-- Dynamic group room cards injected here -->
+          <div class="group-rooms-list" id="groupRoomsList"></div>
+
+          <button type="button" class="add-room-btn" onclick="addGroupRoom()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Another Room
+          </button>
+
+          <!-- Group totals -->
+          <div class="group-totals">
+            <div class="gt-item"><div class="gt-label">Total Rooms</div><div class="gt-value" id="gtRooms">1</div></div>
+            <div class="gt-item"><div class="gt-label">Total Guests</div><div class="gt-value" id="gtGuests">—</div></div>
+            <div class="gt-item"><div class="gt-label">Est. Group Total</div><div class="gt-value" id="gtTotal">₱0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab footer -->
+      <div class="tab-footer">
+        <button class="tab-nav-btn prev" onclick="switchTab(1)">&#8592; Booking Intake</button>
+        <div class="tab-step-dots">
+          <div class="tab-step-dot done"></div>
+          <div class="tab-step-dot active"></div>
+          <div class="tab-step-dot"></div>
+        </div>
+        <button class="tab-nav-btn next" onclick="switchTab(3)">Guest Profile &#8594;</button>
+      </div>
+
+    </div><!-- /tab-panel-2 -->
+
+    <!-- ==========================================
+         TAB 3: GUEST PROFILE MANAGEMENT
+         ========================================== -->
+    <div class="page-tab-panel" id="tab-panel-3">
+
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-header-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+          <div><h3>Loyalty &amp; Status</h3><p>Guest tier and returning guest recognition</p></div>
+        </div>
+        <div class="section-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="field-label">Returning Guest?</label>
+              <select id="returningGuest" onchange="toggleReturning()">
+                <option value="No">No — First-time guest</option>
+                <option value="Yes">Yes — Returning guest</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="field-label">Loyalty Tier</label>
+              <select id="loyaltyTier" onchange="updateLoyaltyBadge()">
+                <option value="Regular">Regular</option>
+                <option value="Silver">Silver</option>
+                <option value="Gold">Gold</option>
+                <option value="Platinum">Platinum</option>
+                <option value="VIP">VIP</option>
+              </select>
+            </div>
+          </div>
+          <div id="loyaltyBadgeWrap" style="margin-top:12px;"></div>
+
+          <div id="returningGuestFields" style="display:none;">
+            <div class="gold-line"></div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="field-label">Last Stay Date</label>
+                <input type="date" id="lastStayDate">
+              </div>
+              <div class="form-group">
+                <label class="field-label">Total Previous Bookings</label>
+                <input type="number" id="prevBookings" min="1" placeholder="e.g. 4" oninput="triggerWelcome()">
+              </div>
+              <div class="form-group full">
+                <label class="field-label">Previous Stay Notes</label>
+                <textarea id="prevNotes" placeholder="VIP requests honored, preferences noted, special occasions, etc." style="min-height:60px;"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-header-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+          <div><h3>Preferences &amp; Amenities</h3><p>Dietary needs, room preferences, and preferred services</p></div>
+        </div>
+        <div class="section-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="field-label">Preferred Room Type</label>
+              <select id="prefRoom">
+                <option value="">No preference</option>
+                <option>Standard Room</option>
+                <option>Deluxe Room</option>
+                <option>Executive Suite</option>
+                <option>Presidential Suite</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="field-label">Dietary Restrictions</label>
+              <input type="text" id="dietary" placeholder="e.g. Vegan, Halal, Nut allergy">
+            </div>
+            <div class="form-group full">
+              <label class="field-label">Preferred Amenities</label>
+              <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox" name="amenity" value="Spa Access"> Spa Access</label>
+                <label class="checkbox-item"><input type="checkbox" name="amenity" value="Pool Access"> Pool Access</label>
+                <label class="checkbox-item"><input type="checkbox" name="amenity" value="Gym Access"> Gym</label>
+                <label class="checkbox-item"><input type="checkbox" name="amenity" value="Butler Service"> Butler Service</label>
+                <label class="checkbox-item"><input type="checkbox" name="amenity" value="In-Room Dining"> In-Room Dining</label>
+                <label class="checkbox-item"><input type="checkbox" name="amenity" value="Concierge"> Concierge</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final submit -->
+      <button type="button" class="submit-btn" onclick="submitReservation()">Confirm Reservation</button>
+
+      <!-- Tab footer -->
+      <div class="tab-footer" style="border-top:none;padding-top:10px;">
+        <button class="tab-nav-btn prev" onclick="switchTab(2)">&#8592; Group Bookings</button>
+        <div class="tab-step-dots">
+          <div class="tab-step-dot done"></div>
+          <div class="tab-step-dot done"></div>
+          <div class="tab-step-dot active"></div>
+        </div>
+        <div></div>
+      </div>
+
+    </div><!-- /tab-panel-3 -->
+
+  </div><!-- /page-tabs-wrap -->
+
+</div><!-- /main-wrap -->
+
+<!-- =============================================
+     CONFIRMATION SECTION
+     ============================================= -->
+<div id="confirmationSection" style="display:none;max-width:860px;margin:0 auto;padding:28px 24px 60px;">
+  <div class="confirmation-card">
+    <div class="conf-header">
+      <div class="conf-logo">Nova Luxe Hotel</div>
+      <div class="conf-tagline">Official Reservation Confirmation</div>
+      <div class="conf-checkmark">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="conf-title">Your reservation is confirmed!</div>
+      <div class="conf-ref" id="confRef">REF-XXXXXX</div>
+    </div>
+    <div class="conf-body">
+      <div class="conf-grid">
+        <div style="padding-right:24px;">
+          <p class="conf-section-title">Guest Information</p>
+          <div class="conf-row"><span class="conf-key">Guest Name</span><span class="conf-val" id="confGuestName">—</span></div>
+          <div class="conf-row"><span class="conf-key">Mobile</span><span class="conf-val" id="confMobile">—</span></div>
+          <div class="conf-row"><span class="conf-key">Email</span><span class="conf-val" id="confEmail">—</span></div>
+          <div class="conf-row"><span class="conf-key">Loyalty Status</span><span class="conf-val" id="confLoyalty">—</span></div>
+        </div>
+        <div class="conf-col-right" style="padding-left:24px;border-left:1px solid var(--border);">
+          <p class="conf-section-title">Stay Details</p>
+          <div class="conf-row"><span class="conf-key">Room Type</span><span class="conf-val" id="confRoom">—</span></div>
+          <div class="conf-row"><span class="conf-key">Check-In</span><span class="conf-val" id="confCheckIn">—</span></div>
+          <div class="conf-row"><span class="conf-key">Check-Out</span><span class="conf-val" id="confCheckOut">—</span></div>
+          <div class="conf-row"><span class="conf-key">Nights</span><span class="conf-val" id="confNights">—</span></div>
+          <div class="conf-row"><span class="conf-key">Guests</span><span class="conf-val" id="confGuests">—</span></div>
+          <div class="conf-row"><span class="conf-key">Bed Preference</span><span class="conf-val" id="confBed">—</span></div>
+          <div class="conf-row"><span class="conf-key">Payment Method</span><span class="conf-val" id="confPayment">—</span></div>
+        </div>
+      </div>
+      <div id="confGroupSection" style="display:none;margin-top:20px;">
+        <div class="gold-line"></div>
+        <p class="conf-section-title">Group Booking Details</p>
+        <div id="confGroupDetails"></div>
+      </div>
+      <div id="confSpecialSection" style="margin-top:20px;display:none;">
+        <div class="gold-line"></div>
+        <p class="conf-section-title">Special Requests &amp; Services</p>
+        <div id="confSpecialList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
+      </div>
+      <div class="conf-total-bar" style="margin-top:24px;">
+        <div>
+          <div class="conf-total-label">Estimated Total</div>
+          <div style="font-size:12px;color:var(--text-muted);">Excludes taxes &amp; incidentals</div>
+        </div>
+        <div class="conf-total-val" id="confTotal">₱0</div>
+      </div>
+    </div>
+    <div class="conf-footer">
+      Nova Luxe Hotel &amp; Residences &nbsp;·&nbsp; 120 Premium Rooms &nbsp;·&nbsp; reservations@novaluxe.ph &nbsp;·&nbsp; +63 2 8888 0000
+      <div>
+        <button class="print-btn" onclick="window.print()">Print Confirmation</button>
+        <button class="new-booking-btn" onclick="startNewBooking()">+ New Booking</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =============================================
+     JAVASCRIPT
+     ============================================= -->
+<script>
+/* =============================================
+   GLOBAL STATE
+   ============================================= */
+let selectedRoomRate = 0;
+let selectedRoomType = '';
+let numNights = 0;
+let occupiedRooms = 14;
+const TOTAL_ROOMS = 120;
+let groupRoomCount = 0;
+
+const RATES = {
+  'Standard Room':      4500,
+  'Deluxe Room':        6500,
+  'Executive Suite':    9500,
+  'Presidential Suite': 15000
+};
+
+const ROOM_ICONS = {
+  'Standard Room': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5"/><path d="M3 18v-6h18v6"/><path d="M7 12V9h10v3"/></svg>`,
+  'Deluxe Room':    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5"/><path d="M3 18v-6h18v6"/><path d="M7 12V9h10v3"/><path d="M12 6V4"/><path d="M9 4h6"/></svg>`,
+  'Executive Suite': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/><line x1="12" y1="11" x2="12" y2="15"/><line x1="10" y1="13" x2="14" y2="13"/></svg>`,
+  'Presidential Suite': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 5h5.5l-4.5 4 1.5 5.5L12 14l-5 2.5 1.5-5.5L4 7h5.5L12 2z"/></svg>`
+};
+
+/* =============================================
+   SAMPLE RESERVATIONS
+   ============================================= */
+const sampleReservations = [
+  { ref:'NLH-2026-00001', guestName:'Isabela Reyes', mobile:'09181234567', email:'isabela.reyes@gmail.com', roomType:'Presidential Suite', checkIn:'2026-05-12', checkOut:'2026-05-15', nights:3, guests:2, bed:'King Bed', payment:'Credit Card', loyalty:'VIP', returning:true, total:45000, smoking:'Non-Smoking', bookSrc:'Corporate Account', specialRequests:['Airport Transfer','Butler Service','High-Floor Room'], group:null },
+  { ref:'NLH-2026-00002', guestName:'Miguel Fernandez', mobile:'09271234567', email:'miguel.fernandez@ayala.com', roomType:'Executive Suite', checkIn:'2026-05-12', checkOut:'2026-05-14', nights:2, guests:1, bed:'King Bed', payment:'Bank Transfer', loyalty:'Platinum', returning:true, total:19000, smoking:'Non-Smoking', bookSrc:'Corporate Account', specialRequests:['High-Floor Room','Late Check-Out'], group:{ name:'Ayala Corp Leadership Summit', company:'Ayala Corporation', billing:'CORP-2026-AYL-001', rooms:4, totalGuests:6, total:76000, roomList:[{type:'Executive Suite',guest:'Miguel Fernandez',num:1},{type:'Deluxe Room',guest:'Ana Reyes',num:2},{type:'Deluxe Room',guest:'Carlos Tan',num:1},{type:'Standard Room',guest:'Rose Garcia',num:2}] } },
+  { ref:'NLH-2026-00003', guestName:'Sofia Gutierrez', mobile:'09361234567', email:'sofia.gutierrez@yahoo.com', roomType:'Deluxe Room', checkIn:'2026-05-12', checkOut:'2026-05-16', nights:4, guests:2, bed:'Queen Bed', payment:'GCash', loyalty:'Gold', returning:true, total:26000, smoking:'Non-Smoking', bookSrc:'Hotel Website', specialRequests:['Extra Pillows','Baby Crib'], group:null },
+  { ref:'NLH-2026-00004', guestName:'Anton dela Cruz', mobile:'09091234567', email:'anton.delacruz@hotmail.com', roomType:'Standard Room', checkIn:'2026-05-12', checkOut:'2026-05-13', nights:1, guests:1, bed:'Twin Beds', payment:'Cash', loyalty:'Regular', returning:false, total:4500, smoking:'Non-Smoking', bookSrc:'Direct / Walk-In', specialRequests:[], group:null },
+  { ref:'NLH-2026-00005', guestName:'Camille Santos', mobile:'09561234567', email:'camille.santos@outlook.com', roomType:'Executive Suite', checkIn:'2026-05-12', checkOut:'2026-05-14', nights:2, guests:3, bed:'King Bed', payment:'Credit Card', loyalty:'Silver', returning:false, total:19000, smoking:'Non-Smoking', bookSrc:'Agoda', specialRequests:['Honeymoon Setup','In-Room Dining'], group:null }
+];
+
+let allReservations = [...sampleReservations];
+
+/* =============================================
+   TAB SWITCHING
+   ============================================= */
+function switchTab(n) {
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById(`tab-btn-${i}`).classList.toggle('active', i === n);
+    document.getElementById(`tab-panel-${i}`).classList.toggle('active', i === n);
+  }
+  window.scrollTo({ top: document.getElementById('mainWrap').offsetTop - 80, behavior: 'smooth' });
+}
+
+/* =============================================
+   ENTER SYSTEM
+   ============================================= */
+function enterSystem() {
+  const intro = document.getElementById('introSection');
+  intro.style.transition = 'opacity .5s ease';
+  intro.style.opacity = '0';
+  setTimeout(() => {
+    intro.style.display = 'none';
+    document.getElementById('mainHeader').style.display = 'block';
+    document.getElementById('mainWrap').style.display   = 'block';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    updateDateTime();
+    setInterval(updateDateTime, 30000);
+    setDefaultDates();
+    updateDashboard();
+    updateLoyaltyBadge();
+  }, 500);
+}
+
+/* =============================================
+   INIT
+   ============================================= */
+window.addEventListener('DOMContentLoaded', () => {
+  addGroupRoom();
+  document.getElementById('guestName').addEventListener('input', triggerWelcome);
+});
+
+/* =============================================
+   HEADER DATE / TIME
+   ============================================= */
+function updateDateTime() {
+  const now = new Date();
+  document.getElementById('currentDateTime').innerHTML =
+    now.toLocaleDateString('en-PH', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) +
+    '<br>' + now.toLocaleTimeString('en-PH', { hour:'2-digit', minute:'2-digit' });
+}
+
+/* =============================================
+   DEFAULT DATES
+   ============================================= */
+function setDefaultDates() {
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const fmt = d => d.toISOString().split('T')[0];
+  document.getElementById('checkIn').value  = fmt(today);
+  document.getElementById('checkOut').value = fmt(tomorrow);
+  document.getElementById('numGuests').value = 2;
+  calcNights();
+}
+
+/* =============================================
+   ROOM SELECTION (main booking)
+   ============================================= */
+function selectRoom(el, roomType, rate) {
+  document.querySelectorAll('#roomCards .room-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRoomRate = rate;
+  selectedRoomType = roomType;
+  updateCostBar();
+  updateGroupTotals();
+}
+
+/* =============================================
+   NIGHTS & COST CALCULATION
+   ============================================= */
+function calcNights() {
+  const ci = document.getElementById('checkIn').value;
+  const co = document.getElementById('checkOut').value;
+  if (ci && co) {
+    const diff = Math.round((new Date(co) - new Date(ci)) / (1000 * 60 * 60 * 24));
+    if (diff > 0) {
+      numNights = diff;
+      document.getElementById('numNights').value = diff + (diff === 1 ? ' night' : ' nights');
+      clearError('checkOut');
+    } else {
+      numNights = 0;
+      document.getElementById('numNights').value = '—';
+      if (co) showError('checkOut', 'Check-out date must be after check-in date.');
+    }
+  }
+  updateCostBar();
+  updateGroupTotals();
+}
+
+function updateCostBar() {
+  const n = numNights || 0;
+  const r = selectedRoomRate || 0;
+  document.getElementById('sbNights').textContent = n ? n : '—';
+  document.getElementById('sbRate').textContent   = r ? '₱' + r.toLocaleString() : '—';
+  document.getElementById('sbTotal').textContent  = (n && r) ? '₱' + (n * r).toLocaleString() : '—';
+}
+
+/* =============================================
+   FORM VALIDATION
+   ============================================= */
+function showError(id, msg) { const el = document.getElementById('err-' + id); if (el) { if (msg) el.textContent = msg; el.classList.add('show'); } }
+function clearError(id)     { const el = document.getElementById('err-' + id); if (el) el.classList.remove('show'); }
+function clearAllErrors()   { document.querySelectorAll('.field-error').forEach(e => e.classList.remove('show')); }
+
+function validateForm() {
+  clearAllErrors();
+  let valid = true;
+  const name = document.getElementById('guestName').value.trim();
+  if (!name) { showError('guestName', 'Please enter the guest\'s full name.'); valid = false; }
+  const mob = document.getElementById('mobileNo').value.trim();
+  if (!mob || !/^[0-9+\-\s]{7,15}$/.test(mob)) { showError('mobileNo', 'Please enter a valid mobile number.'); valid = false; }
+  const email = document.getElementById('emailAddr').value.trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('emailAddr', 'Please enter a valid email address.'); valid = false; }
+  if (!document.getElementById('checkIn').value) { showError('checkIn', 'Please select a check-in date.'); valid = false; }
+  const ci = document.getElementById('checkIn').value;
+  const co = document.getElementById('checkOut').value;
+  if (!co || !ci || new Date(co) <= new Date(ci)) { showError('checkOut', 'Check-out date must be after check-in date.'); valid = false; }
+  const ng = parseInt(document.getElementById('numGuests').value);
+  if (!ng || ng < 1 || ng > 10) { showError('numGuests', 'Please enter between 1 and 10 guests.'); valid = false; }
+  if (!selectedRoomType) { showError('roomType', 'Please select a room type.'); valid = false; }
+  if (!document.getElementById('bedPref').value) { showError('bedPref', 'Please select a bed preference.'); valid = false; }
+  if (!document.getElementById('paymentMethod').value) { showError('paymentMethod', 'Please select a payment method.'); valid = false; }
+  return valid;
+}
+
+/* =============================================
+   LOYALTY BADGE
+   ============================================= */
+function updateLoyaltyBadge() {
+  const tier  = document.getElementById('loyaltyTier').value;
+  const marks = { Regular:'I', Silver:'II', Gold:'III', Platinum:'IV', VIP:'V' };
+  document.getElementById('loyaltyBadgeWrap').innerHTML =
+    `<span class="loyalty-badge loyalty-${tier.toLowerCase()}">${marks[tier]}&nbsp;&nbsp;${tier} Member</span>`;
+}
+
+/* =============================================
+   RETURNING GUEST & WELCOME BANNER
+   ============================================= */
+function toggleReturning() {
+  const isReturning = document.getElementById('returningGuest').value === 'Yes';
+  document.getElementById('returningGuestFields').style.display = isReturning ? 'block' : 'none';
+  triggerWelcome();
+}
+
+function triggerWelcome() {
+  const isReturning = document.getElementById('returningGuest').value === 'Yes';
+  const name        = document.getElementById('guestName').value.trim();
+  const tier        = document.getElementById('loyaltyTier').value;
+  const prevBooks   = document.getElementById('prevBookings')?.value;
+  const banner      = document.getElementById('welcomeBanner');
+  if (isReturning && name) {
+    document.getElementById('welcomeName').textContent = `Welcome back, ${name}!`;
+    let det = `We are delighted to have you with us again at Nova Luxe Hotel.`;
+    if (tier !== 'Regular') det += ` As a ${tier} member, your preferences are our top priority.`;
+    if (prevBooks) det += ` This will be your stay #${parseInt(prevBooks) + 1} with us.`;
+    document.getElementById('welcomeDetail').textContent = det;
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+/* =============================================
+   GROUP BOOKING — ADD / REMOVE ROOM CARDS
+   Each card has: guest name, guest count, room type selection, bed pref, smoking, special requests, mini summary
+   ============================================= */
+function addGroupRoom() {
+  groupRoomCount++;
+  const idx  = groupRoomCount;
+  const list = document.getElementById('groupRoomsList');
+  const card = document.createElement('div');
+  card.className = 'group-room-card';
+  card.id = `grCard-${idx}`;
+
+  const roomTypeOptions = Object.entries(RATES).map(([name, rate]) =>
+    `<label class="room-card-mini" id="grRoomCard-${idx}-${name.replace(/\s/g,'_')}" onclick="selectGroupRoom(${idx},'${name}',${rate})">
+      <input type="radio" name="grType-${idx}" value="${name}">
+      <div class="room-card-mini-name">${name}</div>
+      <div class="room-card-mini-rate">₱${rate.toLocaleString()}/night</div>
+    </label>`
+  ).join('');
+
+  card.innerHTML = `
+    <div class="group-room-card-header">
+      <div class="group-room-card-title">
+        <div class="group-room-num">${idx}</div>
+        <div class="group-room-card-label">Room ${idx}</div>
+      </div>
+      ${idx > 1 ? `<button class="remove-room-btn" onclick="removeGroupRoom(${idx})">Remove</button>` : ''}
+    </div>
+    <div class="group-room-card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="field-label">Assigned Guest Name</label>
+          <input type="text" placeholder="Guest full name" id="grGuest-${idx}" oninput="updateGroupTotals()">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Number of Guests</label>
+          <input type="number" placeholder="No." min="1" max="10" id="grGuestNum-${idx}" value="1" oninput="updateGroupTotals()">
+        </div>
+      </div>
+
+      <div class="gold-line"></div>
+
+      <label class="field-label" style="display:block;margin-bottom:6px;">Room Type</label>
+      <div class="room-cards-mini">${roomTypeOptions}</div>
+      <input type="hidden" id="grTypeVal-${idx}" value="">
+
+      <div class="gold-line"></div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="field-label">Bed Preference</label>
+          <select id="grBed-${idx}">
+            <option value="">— Select —</option>
+            <option>Queen Bed</option>
+            <option>Twin Beds</option>
+            <option>King Bed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Smoking Preference</label>
+          <select id="grSmoking-${idx}">
+            <option value="Non-Smoking">Non-Smoking</option>
+            <option value="Smoking">Smoking</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group full mt14">
+        <label class="field-label">Special Requests for This Room</label>
+        <div class="checkbox-group">
+          <label class="checkbox-item"><input type="checkbox" name="grSpecial-${idx}" value="Airport Transfer"> Airport Transfer</label>
+          <label class="checkbox-item"><input type="checkbox" name="grSpecial-${idx}" value="Extra Pillows"> Extra Pillows</label>
+          <label class="checkbox-item"><input type="checkbox" name="grSpecial-${idx}" value="Baby Crib"> Baby Crib</label>
+          <label class="checkbox-item"><input type="checkbox" name="grSpecial-${idx}" value="High-Floor Room"> High-Floor Room</label>
+          <label class="checkbox-item"><input type="checkbox" name="grSpecial-${idx}" value="Honeymoon Setup"> Honeymoon Setup</label>
+          <label class="checkbox-item"><input type="checkbox" name="grSpecial-${idx}" value="Accessible Room"> Accessible Room</label>
+        </div>
+      </div>
+
+      <!-- Mini summary bar for this room -->
+      <div class="room-mini-summary" id="grSummary-${idx}" style="display:none;">
+        <div class="rms-item"><div class="rms-label">Room Type</div><div class="rms-value" id="grSumType-${idx}">—</div></div>
+        <div class="rms-item"><div class="rms-label">Nights</div><div class="rms-value" id="grSumNights-${idx}">—</div></div>
+        <div class="rms-item"><div class="rms-label">Room Total</div><div class="rms-value" id="grSumTotal-${idx}">—</div></div>
+      </div>
+    </div>
+  `;
+
+  list.appendChild(card);
+  updateGroupTotals();
+}
+
+function selectGroupRoom(idx, roomType, rate) {
+  /* Deselect all mini cards for this room */
+  Object.keys(RATES).forEach(name => {
+    const el = document.getElementById(`grRoomCard-${idx}-${name.replace(/\s/g,'_')}`);
+    if (el) el.classList.remove('selected');
+  });
+  const selected = document.getElementById(`grRoomCard-${idx}-${roomType.replace(/\s/g,'_')}`);
+  if (selected) selected.classList.add('selected');
+  document.getElementById(`grTypeVal-${idx}`).value = roomType;
+
+  /* Update mini summary */
+  const nights = numNights || 0;
+  const total  = rate * nights;
+  const sumEl  = document.getElementById(`grSummary-${idx}`);
+  if (sumEl) {
+    sumEl.style.display = 'flex';
+    document.getElementById(`grSumType-${idx}`).textContent   = roomType;
+    document.getElementById(`grSumNights-${idx}`).textContent = nights || '—';
+    document.getElementById(`grSumTotal-${idx}`).textContent  = nights ? '₱' + total.toLocaleString() : '—';
+  }
+
+  updateGroupTotals();
+}
+
+function removeGroupRoom(idx) {
+  const card = document.getElementById(`grCard-${idx}`);
+  if (card) { card.remove(); updateGroupTotals(); }
+}
+
+function updateGroupTotals() {
+  const cards   = document.querySelectorAll('.group-room-card');
+  let totalRooms  = 0;
+  let totalGuests = 0;
+  let totalCost   = 0;
+  const nights    = numNights || 0;
+
+  cards.forEach(card => {
+    const idx  = card.id.replace('grCard-', '');
+    const type = document.getElementById(`grTypeVal-${idx}`)?.value;
+    const gnum = parseInt(document.getElementById(`grGuestNum-${idx}`)?.value) || 0;
+    totalGuests += gnum;
+    if (type && RATES[type]) totalCost += RATES[type] * nights;
+    totalRooms++;
+
+    /* Refresh any mini summaries if nights changed */
+    if (type && RATES[type]) {
+      const sumEl = document.getElementById(`grSummary-${idx}`);
+      if (sumEl && sumEl.style.display !== 'none') {
+        document.getElementById(`grSumNights-${idx}`).textContent = nights || '—';
+        document.getElementById(`grSumTotal-${idx}`).textContent  = nights ? '₱' + (RATES[type] * nights).toLocaleString() : '—';
+      }
+    }
+  });
+
+  document.getElementById('gtRooms').textContent  = totalRooms;
+  document.getElementById('gtGuests').textContent = totalGuests || '—';
+  document.getElementById('gtTotal').textContent  = '₱' + totalCost.toLocaleString();
+}
+
+/* =============================================
+   SUBMIT RESERVATION
+   ============================================= */
+function submitReservation() {
+  if (!validateForm()) {
+    switchTab(1);
+    setTimeout(() => {
+      const firstErr = document.querySelector('.field-error.show');
+      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 350);
+    return;
+  }
+
+  const guestName = document.getElementById('guestName').value.trim();
+  const mobile    = document.getElementById('mobileNo').value.trim();
+  const email     = document.getElementById('emailAddr').value.trim();
+  const checkIn   = document.getElementById('checkIn').value;
+  const checkOut  = document.getElementById('checkOut').value;
+  const guests    = parseInt(document.getElementById('numGuests').value);
+  const bed       = document.getElementById('bedPref').value;
+  const payment   = document.getElementById('paymentMethod').value;
+  const loyalty   = document.getElementById('loyaltyTier').value;
+  const returning = document.getElementById('returningGuest').value === 'Yes';
+  const smoking   = document.getElementById('smokingPref').value;
+  const bookSrc   = document.getElementById('bookingSource').value;
+  const checkTime = document.querySelector('input[name="checkTime"]:checked')?.value || 'Standard';
+
+  const specialCBs = [...document.querySelectorAll('input[name="special"]:checked')].map(x => x.value);
+  const allSpecial  = [...specialCBs];
+  if (checkTime !== 'Standard') allSpecial.push(checkTime);
+
+  const total = numNights * selectedRoomRate;
+  const ref   = 'NLH-' + new Date().getFullYear() + '-' + String(allReservations.length + 1).padStart(5, '0');
+
+  const groupName    = document.getElementById('groupName').value.trim();
+  const groupCompany = document.getElementById('groupCompany').value.trim();
+  const groupBilling = document.getElementById('groupBilling').value.trim();
+  let groupData = null;
+
+  if (groupName || groupCompany) {
+    const groupCards = document.querySelectorAll('.group-room-card');
+    let grTotal = 0, grGuests = 0;
+    const roomList = [];
+    groupCards.forEach(card => {
+      const idx  = card.id.replace('grCard-', '');
+      const type = document.getElementById(`grTypeVal-${idx}`)?.value;
+      const gnam = document.getElementById(`grGuest-${idx}`)?.value.trim();
+      const gnum = parseInt(document.getElementById(`grGuestNum-${idx}`)?.value) || 1;
+      const bed2 = document.getElementById(`grBed-${idx}`)?.value;
+      const smk2 = document.getElementById(`grSmoking-${idx}`)?.value;
+      const sReq = [...document.querySelectorAll(`input[name="grSpecial-${idx}"]:checked`)].map(x => x.value);
+      grGuests += gnum;
+      if (type && RATES[type]) grTotal += RATES[type] * numNights;
+      roomList.push({ type: type || '—', guest: gnam || '(not specified)', num: gnum, bed: bed2, smoking: smk2, special: sReq });
+    });
+    groupData = { name: groupName, company: groupCompany, billing: groupBilling, rooms: groupCards.length, totalGuests: grGuests, total: grTotal, roomList };
+  }
+
+  const newRes = { ref, guestName, mobile, email, roomType: selectedRoomType, checkIn, checkOut, nights: numNights, guests, bed, payment, loyalty, returning, total, smoking, bookSrc, specialRequests: allSpecial, group: groupData };
+  allReservations.unshift(newRes);
+
+  const roomsAdded = groupData ? groupData.rooms : 1;
+  occupiedRooms = Math.min(occupiedRooms + roomsAdded, TOTAL_ROOMS);
+  updateDashboard();
+
+  populateConfirmation(newRes);
+  showSection('confirmation');
+  document.getElementById('btnViewConf').style.display = 'inline-block';
+  document.getElementById('confirmationSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* =============================================
+   POPULATE CONFIRMATION
+   ============================================= */
+function populateConfirmation(r) {
+  const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { weekday:'short', year:'numeric', month:'short', day:'numeric' });
+  document.getElementById('confRef').textContent       = r.ref;
+  document.getElementById('confGuestName').textContent = r.guestName;
+  document.getElementById('confMobile').textContent    = r.mobile;
+  document.getElementById('confEmail').textContent     = r.email;
+  document.getElementById('confLoyalty').textContent   = r.loyalty + ' Member' + (r.returning ? ' · Returning Guest' : '');
+  document.getElementById('confRoom').textContent      = r.roomType + (r.smoking ? ' · ' + r.smoking : '');
+  document.getElementById('confCheckIn').textContent   = fmt(r.checkIn);
+  document.getElementById('confCheckOut').textContent  = fmt(r.checkOut);
+  document.getElementById('confNights').textContent    = r.nights + (r.nights === 1 ? ' night' : ' nights');
+  document.getElementById('confGuests').textContent    = r.guests + (r.guests === 1 ? ' guest' : ' guests');
+  document.getElementById('confBed').textContent       = r.bed;
+  document.getElementById('confPayment').textContent   = r.payment;
+  document.getElementById('confTotal').textContent     = '₱' + r.total.toLocaleString();
+
+  const gs = document.getElementById('confGroupSection');
+  if (r.group) {
+    gs.style.display = 'block';
+    let html = '';
+    if (r.group.name)    html += `<div class="conf-row"><span class="conf-key">Group Name</span><span class="conf-val">${r.group.name}</span></div>`;
+    if (r.group.company) html += `<div class="conf-row"><span class="conf-key">Company</span><span class="conf-val">${r.group.company}</span></div>`;
+    if (r.group.billing) html += `<div class="conf-row"><span class="conf-key">Billing Ref</span><span class="conf-val">${r.group.billing}</span></div>`;
+    html += `<div class="conf-row"><span class="conf-key">Total Rooms</span><span class="conf-val">${r.group.rooms}</span></div>`;
+    html += `<div class="conf-row"><span class="conf-key">Total Group Guests</span><span class="conf-val">${r.group.totalGuests}</span></div>`;
+    html += `<div class="conf-row"><span class="conf-key">Group Accommodation Total</span><span class="conf-val">₱${r.group.total.toLocaleString()}</span></div>`;
+    if (r.group.roomList && r.group.roomList.length) {
+      html += `<div style="margin-top:12px;font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;">Room Assignments</div>`;
+      r.group.roomList.forEach((rm, i) => {
+        let detail = `${rm.type} · ${rm.guest} · ${rm.num} guest${rm.num > 1 ? 's' : ''}`;
+        if (rm.bed) detail += ` · ${rm.bed}`;
+        if (rm.special && rm.special.length) detail += ` · ${rm.special.join(', ')}`;
+        html += `<div class="conf-row" style="font-size:13px;"><span class="conf-key">Room ${i + 1}</span><span class="conf-val">${detail}</span></div>`;
+      });
+    }
+    document.getElementById('confGroupDetails').innerHTML = html;
+  } else { gs.style.display = 'none'; }
+
+  const ss = document.getElementById('confSpecialSection');
+  const sl = document.getElementById('confSpecialList');
+  if (r.specialRequests && r.specialRequests.length) {
+    ss.style.display = 'block';
+    sl.innerHTML = r.specialRequests.map(s =>
+      `<span style="background:var(--gold-pale);border:1px solid var(--gold);color:#7a5900;border-radius:20px;padding:4px 14px;font-size:12px;font-weight:500;">${s}</span>`
+    ).join('');
+  } else { ss.style.display = 'none'; }
+}
+
+/* =============================================
+   DASHBOARD
+   ============================================= */
+function updateDashboard() {
+  const today    = new Date().toISOString().split('T')[0];
+  const todayRes = allReservations.filter(r => r.checkIn === today).length;
+  const vipCount = allReservations.filter(r => ['Gold','Platinum','VIP'].includes(r.loyalty)).length;
+  const grpCount = allReservations.filter(r => r.group).length;
+  document.getElementById('dashToday').textContent    = todayRes;
+  document.getElementById('dashVIP').textContent      = vipCount;
+  document.getElementById('dashGroups').textContent   = grpCount;
+  document.getElementById('dashOccupied').textContent = occupiedRooms;
+  document.getElementById('dashAvailable').textContent = TOTAL_ROOMS - occupiedRooms;
+}
+
+/* =============================================
+   SECTION SWITCHER (booking vs confirmation)
+   ============================================= */
+function showSection(section) {
+  const mainWrap = document.getElementById('mainWrap');
+  const confSec  = document.getElementById('confirmationSection');
+  if (section === 'confirmation') {
+    mainWrap.style.display = 'none';
+    confSec.style.display  = 'block';
+  } else {
+    mainWrap.style.display = 'block';
+    confSec.style.display  = 'none';
+  }
+}
+
+/* =============================================
+   NEW BOOKING — RESET
+   ============================================= */
+function startNewBooking() {
+  document.getElementById('reservationForm').reset();
+  selectedRoomRate = 0; selectedRoomType = ''; numNights = 0;
+  document.querySelectorAll('#roomCards .room-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('welcomeBanner').classList.remove('show');
+  document.getElementById('returningGuestFields').style.display = 'none';
+  document.getElementById('numNights').value = '—';
+  updateCostBar(); clearAllErrors();
+  groupRoomCount = 0;
+  document.getElementById('groupRoomsList').innerHTML = '';
+  addGroupRoom();
+  setDefaultDates();
+  updateLoyaltyBadge();
+  document.getElementById('confirmationSection').style.display = 'none';
+  document.getElementById('mainWrap').style.display = 'block';
+  document.getElementById('btnViewConf').style.display = 'none';
+  switchTab(1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
